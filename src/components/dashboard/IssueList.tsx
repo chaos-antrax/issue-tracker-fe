@@ -26,6 +26,17 @@ export function IssueList() {
         ))}
       </div>
 
+      <IssueFilters
+        filters={board.filters}
+        isFetching={board.isFetching}
+        onFilterChange={board.handleFilterChange}
+        onRefresh={() => void board.refreshIssues()}
+        onReset={board.resetFilters}
+        onSearchChange={board.setSearchInput}
+        searchValue={board.searchInput}
+        totalIssues={board.issueCounts.total}
+      />
+
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Search className="size-4" />
