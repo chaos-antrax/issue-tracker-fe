@@ -31,11 +31,11 @@ export function IssueCard({ issue, onEdit, onDelete }: IssueCardProps) {
       </div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-4">
-          <div className="flex flex-row-reverse items-center justify-end gap-2">
+          <div className="flex flex-col items-start justify-start gap-2 md:flex-row-reverse md:items-center md:justify-end">
             <p className="text-xs font-semibold tracking-[0.3em] text-muted-foreground uppercase">
               {issue.status}
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 md:flex-row">
               <span
                 className={cn(
                   badgeClassName,
@@ -86,7 +86,7 @@ export function IssueCard({ issue, onEdit, onDelete }: IssueCardProps) {
             <span className="text-foreground">{issue.updatedBy.name}</span>
           </p>
         </div>
-        <div className="text-right text-xs tracking-widest uppercase">
+        <div className="flex items-end justify-end text-right text-xs tracking-widest uppercase md:block">
           <p>{new Date(issue.updatedAt).toLocaleString()} Last updated</p>
           <p className="mt-1">
             {new Date(issue.createdAt).toLocaleDateString()} Created

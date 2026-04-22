@@ -19,25 +19,48 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Info } from "lucide-react"
+import { useAuthStore } from "@/stores/authStore"
+import { getServerFieldErrors } from "@/lib/forms/serverErrors"
 
 const RegisterPage = () => {
   const navigate = useNavigate()
   const { mutate: register, isPending } = useRegister()
   const { error } = useAuth()
+  const clearAuthError = useAuthStore((state) => state.setError)
 
-  const { control, handleSubmit } = useForm<RegisterFormData>({
+  const {
+    control,
+    handleSubmit,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<RegisterFormData>({
     resolver: zodResolver(RegisterFormSchema),
     defaultValues: { name: "", email: "", password: "" },
   })
 
   const onSubmit = handleSubmit((data) => {
-    register(data, { onSuccess: () => navigate("/dashboard") })
+    clearAuthError(null)
+    clearErrors(["name", "email", "password"])
+
+    register(data, {
+      onSuccess: () => navigate("/dashboard"),
+      onError: (error) => {
+        const fieldErrors = getServerFieldErrors(error)
+
+        for (const [field, message] of Object.entries(fieldErrors)) {
+          if (field === "name" || field === "email" || field === "password") {
+            setError(field, { type: "server", message })
+          }
+        }
+      },
+    })
   })
 
   return (
-    <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl">
+    <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl dark:bg-[#0c0c09]">
       <div className="w-full max-w-sm space-y-6 p-6">
-        <h1 className="mb-14 text-4xl font-semibold">Sign Up</h1>
+        <h1 className="mb-14 font-heading text-4xl font-semibold">Sign Up</h1>
 
         {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
 
@@ -51,14 +74,22 @@ const RegisterPage = () => {
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>Name</FieldLabel>
                     <Input
-                      {...field}
                       id={field.name}
                       type="text"
                       placeholder="John Doe"
                       aria-invalid={fieldState.invalid}
+                      value={field.value}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                      onChange={(event) => {
+                        clearAuthError(null)
+                        clearErrors("name")
+                        field.onChange(event)
+                      }}
                     />
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
+                      <FieldError errors={[fieldState.error, errors.name]} />
                     )}
                   </Field>
                 )}
@@ -71,14 +102,22 @@ const RegisterPage = () => {
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>Email</FieldLabel>
                     <Input
-                      {...field}
                       id={field.name}
                       type="email"
                       placeholder="you@example.com"
                       aria-invalid={fieldState.invalid}
+                      value={field.value}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                      onChange={(event) => {
+                        clearAuthError(null)
+                        clearErrors("email")
+                        field.onChange(event)
+                      }}
                     />
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
+                      <FieldError errors={[fieldState.error, errors.email]} />
                     )}
                   </Field>
                 )}
@@ -101,13 +140,23 @@ const RegisterPage = () => {
                       </Tooltip>
                     </div>
                     <Input
-                      {...field}
                       id={field.name}
                       type="password"
                       aria-invalid={fieldState.invalid}
+                      value={field.value}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                      onChange={(event) => {
+                        clearAuthError(null)
+                        clearErrors("password")
+                        field.onChange(event)
+                      }}
                     />
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
+                      <FieldError
+                        errors={[fieldState.error, errors.password]}
+                      />
                     )}
                   </Field>
                 )}

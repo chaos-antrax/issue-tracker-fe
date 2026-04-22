@@ -13,25 +13,48 @@ import {
   FieldSet,
 } from "@/components/ui/field"
 import { useAuth } from "@/hooks/useAuth"
+import { useAuthStore } from "@/stores/authStore"
+import { getServerFieldErrors } from "@/lib/forms/serverErrors"
 
 const LoginPage = () => {
   const navigate = useNavigate()
   const { mutate: login, isPending } = useLogin()
   const { error } = useAuth()
+  const clearAuthError = useAuthStore((state) => state.setError)
 
-  const { control, handleSubmit } = useForm<LoginFormData>({
+  const {
+    control,
+    handleSubmit,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<LoginFormData>({
     resolver: zodResolver(LoginFormSchema),
     defaultValues: { email: "", password: "" },
   })
 
   const onSubmit = handleSubmit((data) => {
-    login(data, { onSuccess: () => navigate("/") })
+    clearAuthError(null)
+    clearErrors(["email", "password"])
+
+    login(data, {
+      onSuccess: () => navigate("/"),
+      onError: (error) => {
+        const fieldErrors = getServerFieldErrors(error)
+
+        for (const [field, message] of Object.entries(fieldErrors)) {
+          if (field === "email" || field === "password") {
+            setError(field, { type: "server", message })
+          }
+        }
+      },
+    })
   })
 
   return (
-    <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl">
+    <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl dark:bg-[#0c0c09]">
       <div className="w-full max-w-sm space-y-6 p-6">
-        <h1 className="mb-14 text-4xl font-semibold">Sign in</h1>
+        <h1 className="mb-14 font-heading text-4xl font-semibold">Sign in</h1>
 
         {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
 
@@ -45,14 +68,22 @@ const LoginPage = () => {
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>Email</FieldLabel>
                     <Input
-                      {...field}
                       id={field.name}
                       type="email"
                       placeholder="johndoe@example.com"
                       aria-invalid={fieldState.invalid}
+                      value={field.value}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                      onChange={(event) => {
+                        clearAuthError(null)
+                        clearErrors("email")
+                        field.onChange(event)
+                      }}
                     />
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
+                      <FieldError errors={[fieldState.error, errors.email]} />
                     )}
                   </Field>
                 )}
@@ -67,15 +98,25 @@ const LoginPage = () => {
                       <FieldLabel htmlFor={field.name}>Password</FieldLabel>
                     </div>
                     <Input
-                      {...field}
                       id={field.name}
                       type="password"
                       placeholder="password@123"
                       aria-invalid={fieldState.invalid}
+                      value={field.value}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                      onChange={(event) => {
+                        clearAuthError(null)
+                        clearErrors("password")
+                        field.onChange(event)
+                      }}
                     />
 
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
+                      <FieldError
+                        errors={[fieldState.error, errors.password]}
+                      />
                     )}
                   </Field>
                 )}

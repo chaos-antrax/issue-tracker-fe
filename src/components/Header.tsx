@@ -8,7 +8,6 @@ import {
   SheetContent,
   SheetFooter,
   SheetHeader,
-  SheetTitle,
   SheetTrigger,
 } from "./ui/sheet"
 
@@ -27,9 +26,7 @@ const Header = () => {
   return (
     <div className="flex grid-cols-12 justify-between bg-transparent shadow-lg backdrop-blur-lg md:grid">
       <Link to="/" className="col-span-10 p-6">
-        <h1 className="cursor-pointer font-heading xl:text-xl">
-          Issue Tracker
-        </h1>
+        <h1 className="cursor-pointer font-heading text-xl">Issue Tracker</h1>
       </Link>
       <div className="flex p-6 md:hidden">
         <Sheet>
@@ -40,13 +37,13 @@ const Header = () => {
           </SheetTrigger>
           <SheetContent>
             <SheetHeader>
-              <SheetTitle>
+              {/* <SheetTitle>
                 <div className="mt-10 flex items-end justify-end font-heading">
                   Issue Tracker
                 </div>
-              </SheetTitle>
+              </SheetTitle> */}
             </SheetHeader>
-            <div className="flex-flex-col items-end justify-end gap-4">
+            <div className="flex-flex-col mt-6 items-end justify-end gap-4">
               {isAuthenticated ? (
                 <>
                   <HeaderButton
@@ -55,11 +52,11 @@ const Header = () => {
                     isActive={pathname === "/dashboard"}
                   />
                   <button
-                    className="h-full w-full cursor-pointer border-l border-gray-100 duration-200 hover:bg-secondary disabled:opacity-50"
+                    className="flex h-full w-full items-center justify-end border-gray-100 px-10 py-2 font-heading text-xl font-medium uppercase duration-200 hover:bg-secondary md:justify-center md:px-0 md:py-0 md:text-base"
                     onClick={handleLogout}
                     disabled={isPending}
                   >
-                    {isPending ? "Signing out..." : "Sign out"}
+                    {isPending ? "Signing out..." : "SIGN OUT"}
                   </button>
                 </>
               ) : (
@@ -77,7 +74,7 @@ const Header = () => {
                 </>
               )}
             </div>
-            <SheetFooter className="items-end text-gray-500">
+            <SheetFooter className="items-center font-light text-black/80">
               Issue Tracker - 2026
             </SheetFooter>
           </SheetContent>
@@ -92,11 +89,11 @@ const Header = () => {
               isActive={pathname === "/dashboard"}
             />
             <button
-              className="h-full w-full cursor-pointer border-l border-gray-100 duration-200 hover:bg-secondary disabled:opacity-50"
+              className="h-full w-full cursor-pointer border-l border-gray-100 font-heading capitalize duration-200 hover:bg-secondary disabled:opacity-50 dark:border-accent"
               onClick={handleLogout}
               disabled={isPending}
             >
-              {isPending ? "Signing out..." : "Sign out"}
+              {isPending ? "Signing out..." : "SIGN OUT"}
             </button>
           </>
         ) : (

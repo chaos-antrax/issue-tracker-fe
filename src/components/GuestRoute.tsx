@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth"
 const GuestRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isBootstrapping } = useAuth()
 
-  if (isBootstrapping) return <p>Loading...</p>
+  if (isBootstrapping) return null
   if (isAuthenticated) return <Navigate to="/dashboard" replace />
 
   return <>{children}</>
