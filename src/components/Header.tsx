@@ -2,6 +2,16 @@ import { Link, useNavigate, useLocation } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
 import { useLogout } from "@/hooks/auth"
 import HeaderButton from "./ui/HeaderButton"
+import { MenuIcon } from "lucide-react"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./ui/sheet"
 
 const Header = () => {
   const { isAuthenticated } = useAuth()
@@ -16,11 +26,65 @@ const Header = () => {
   }
 
   return (
-    <div className="grid grid-cols-12 justify-between bg-transparent shadow-lg backdrop-blur-lg">
+    <div className="flex grid-cols-12 justify-between bg-transparent shadow-lg backdrop-blur-lg md:grid">
       <Link to="/" className="col-span-10 p-6">
-        <h1 className="cursor-pointer text-xl">Issue Tracker</h1>
+        <h1 className="cursor-pointer font-heading xl:text-xl">
+          Issue Tracker
+        </h1>
       </Link>
-      <div className="col-span-2 flex">
+      <div className="flex p-6 md:hidden">
+        <Sheet>
+          <SheetTrigger>
+            <button>
+              <MenuIcon />
+            </button>
+          </SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>
+                <div className="mt-10 flex items-end justify-end font-heading">
+                  Issue Tracker
+                </div>
+              </SheetTitle>
+            </SheetHeader>
+            <div className="flex-flex-col items-end justify-end gap-4">
+              {isAuthenticated ? (
+                <>
+                  <HeaderButton
+                    label="Dashboard"
+                    href="/dashboard"
+                    isActive={pathname === "/dashboard"}
+                  />
+                  <button
+                    className="h-full w-full cursor-pointer border-l border-gray-100 duration-200 hover:bg-secondary disabled:opacity-50"
+                    onClick={handleLogout}
+                    disabled={isPending}
+                  >
+                    {isPending ? "Signing out..." : "Sign out"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <HeaderButton
+                    label="Login"
+                    href="/login"
+                    isActive={pathname === "/login"}
+                  />
+                  <HeaderButton
+                    label="Register"
+                    href="/register"
+                    isActive={pathname === "/register"}
+                  />
+                </>
+              )}
+            </div>
+            <SheetFooter className="items-end text-gray-500">
+              Issue Tracker - 2026
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      </div>
+      <div className="col-span-2 hidden md:flex">
         {isAuthenticated ? (
           <>
             <HeaderButton

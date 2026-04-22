@@ -18,7 +18,7 @@ export function IssueCard({ issue, onEdit, onDelete }: IssueCardProps) {
       <div className="absolute top-4 right-4 flex flex-wrap gap-3">
         <Button type="button" variant="outline" onClick={() => onEdit(issue)}>
           <PencilLine className="size-4" />
-          Edit
+          {/* Edit */}
         </Button>
         <Button
           type="button"
@@ -26,7 +26,7 @@ export function IssueCard({ issue, onEdit, onDelete }: IssueCardProps) {
           onClick={() => onDelete(issue)}
         >
           <Trash2 className="size-4" />
-          Delete
+          {/* Delete */}
         </Button>
       </div>
       <div className="flex flex-wrap items-start justify-between gap-4">

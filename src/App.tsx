@@ -7,12 +7,12 @@ export function App() {
   const { isAuthenticated, user } = useAuth()
 
   return (
-    <div className="flex h-screen overflow-hidden p-16">
+    <div className="flex h-screen overflow-hidden p-6 xl:p-16">
       <div className="flex max-w-2xl min-w-0 flex-col gap-4 text-sm leading-loose">
         <div className="space-y-10">
           {isAuthenticated ? (
             <>
-              <h1 className="font-sans text-7xl font-medium">
+              <h1 className="font-sans text-4xl font-medium xl:text-7xl">
                 Welcome back, {user?.name}!
               </h1>
               <p className="text-lg">
@@ -20,7 +20,7 @@ export function App() {
               </p>
             </>
           ) : (
-            <h1 className="font-sans text-7xl font-medium">
+            <h1 className="font-sans text-4xl font-medium xl:text-7xl">
               Ship fixes with less drift and faster decisions.
             </h1>
           )}

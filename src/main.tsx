@@ -14,7 +14,6 @@ import ProtectedRoute from "./components/ProtectedRoute.tsx"
 import GuestRoute from "./components/GuestRoute.tsx"
 import AuthLayout from "./pages/auth/AuthLayout.tsx"
 import { Toaster } from "sonner"
-import { Toast } from "radix-ui"
 
 const queryClient = new QueryClient()
 
