@@ -46,7 +46,7 @@ export function IssueBoardDialogs({
   return (
     <>
       <Dialog open={createOpen} onOpenChange={onCreateOpenChange}>
-        <DialogContent className="sm:max-w-3xl">
+        <DialogContent className="max-h-[90dvh] overflow-y-scroll sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>Create issue</DialogTitle>
             <DialogDescription>

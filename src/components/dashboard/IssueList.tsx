@@ -1,5 +1,4 @@
-import { Plus, Search } from "lucide-react"
-
+import { Plus } from "lucide-react"
 import { IssueBoardDialogs } from "./IssueBoardDialogs"
 import { IssueCard } from "@/components/dashboard/IssueCard"
 import { IssueFilters } from "@/components/dashboard/IssueFilters"
@@ -39,7 +38,6 @@ export function IssueList() {
 
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Search className="size-4" />
           <span>
             Page {board.data?.meta.page ?? board.filters.page ?? 1} of{" "}
             {board.data?.meta.totalPages ?? 1}

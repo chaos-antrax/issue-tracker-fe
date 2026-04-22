@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form"
+import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { IssueFormSchema, type IssueFormData } from "@/lib/schemas/forms"
 import {
@@ -6,6 +6,23 @@ import {
   IssuePrioritySchema,
   IssueSeveritySchema,
 } from "@/lib/schemas/primitives"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Field,
+  FieldLabel,
+  FieldError,
+  FieldGroup,
+  FieldSet,
+} from "@/components/ui/field"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface IssueFormProps {
   defaultValues?: Partial<IssueFormData>
@@ -13,7 +30,20 @@ interface IssueFormProps {
   onCancel: () => void
   isPending: boolean
   submitLabel: string
+  submitError?: string | null
 }
+
+type SelectFieldConfig = {
+  name: keyof Pick<IssueFormData, "status" | "priority" | "severity">
+  label: string
+  options: string[]
+}
+
+const SELECT_FIELDS: SelectFieldConfig[] = [
+  { name: "status", label: "Status", options: IssueStatusSchema.options },
+  { name: "priority", label: "Priority", options: IssuePrioritySchema.options },
+  { name: "severity", label: "Severity", options: IssueSeveritySchema.options },
+]
 
 export function IssueForm({
   defaultValues,
@@ -21,12 +51,9 @@ export function IssueForm({
   onCancel,
   isPending,
   submitLabel,
+  submitError,
 }: IssueFormProps) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<IssueFormData>({
+  const { control, handleSubmit } = useForm<IssueFormData>({
     resolver: zodResolver(IssueFormSchema),
     defaultValues: defaultValues ?? {
       title: "",
@@ -38,78 +65,110 @@ export function IssueForm({
   })
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-    >
-      <div>
-        <label htmlFor="title">Title</label>
-        <br />
-        <input id="title" type="text" {...register("title")} />
-        {errors.title && <p style={{ color: "red" }}>{errors.title.message}</p>}
+    <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
+      <FieldSet>
+        <FieldGroup>
+          <Controller
+            name="title"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>Title</FieldLabel>
+                <Input
+                  {...field}
+                  id={field.name}
+                  placeholder="Checkout button spins forever on mobile"
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        </FieldGroup>
+      </FieldSet>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {SELECT_FIELDS.map(({ name, label, options }) => (
+          <Controller
+            key={name}
+            name={name}
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={name}>{label}</FieldLabel>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger id={name} aria-invalid={fieldState.invalid}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {options.map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {option}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        ))}
       </div>
 
-      <div>
-        <label htmlFor="description">Description</label>
-        <br />
-        <textarea id="description" rows={4} {...register("description")} />
-        {errors.description && (
-          <p style={{ color: "red" }}>{errors.description.message}</p>
-        )}
-      </div>
+      <FieldSet>
+        <FieldGroup>
+          <Controller
+            name="description"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <div className="flex items-center justify-between">
+                  <FieldLabel htmlFor={field.name}>Description</FieldLabel>
+                  <span
+                    className={`text-xs tabular-nums ${
+                      (field.value?.length ?? 0) >= 5000
+                        ? "text-destructive"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    {field.value?.length ?? 0} / 5000
+                  </span>
+                </div>
+                <Textarea
+                  {...field}
+                  id={field.name}
+                  rows={5}
+                  placeholder="Describe the bug, expected behavior, and any reproduction notes."
+                  aria-invalid={fieldState.invalid}
+                  maxLength={5000}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        </FieldGroup>
+      </FieldSet>
 
-      <div>
-        <label htmlFor="status">Status</label>
-        <br />
-        <select id="status" {...register("status")}>
-          {IssueStatusSchema.options.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        {errors.status && (
-          <p style={{ color: "red" }}>{errors.status.message}</p>
-        )}
-      </div>
+      {submitError && <p className="text-sm text-destructive">{submitError}</p>}
 
-      <div>
-        <label htmlFor="priority">Priority</label>
-        <br />
-        <select id="priority" {...register("priority")}>
-          {IssuePrioritySchema.options.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
-        {errors.priority && (
-          <p style={{ color: "red" }}>{errors.priority.message}</p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="severity">Severity</label>
-        <br />
-        <select id="severity" {...register("severity")}>
-          {IssueSeveritySchema.options.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        {errors.severity && (
-          <p style={{ color: "red" }}>{errors.severity.message}</p>
-        )}
-      </div>
-
-      <div style={{ display: "flex", gap: "8px" }}>
-        <button type="submit" disabled={isPending}>
-          {isPending ? "Saving..." : submitLabel}
-        </button>
-        <button type="button" onClick={onCancel}>
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Button
+          disabled={isPending}
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+        >
           Cancel
-        </button>
+        </Button>
+        <Button disabled={isPending} type="submit">
+          {isPending ? "Saving..." : submitLabel}
+        </Button>
       </div>
     </form>
   )
