@@ -1,153 +1,136 @@
-import { useState } from "react"
-import {
-  useIssues,
-  useCreateIssue,
-  useUpdateIssue,
-  useDeleteIssue,
-} from "@/hooks/issues"
-import { IssueCard } from "./IssueCard"
-import { IssueFilters } from "./IssueFilters"
-import { IssueForm } from "./IssueForm"
-import { DeleteIssueDialog } from "./DeleteIssueDialog"
-import type { IssueFilters as IssueFiltersType } from "@/lib/schemas/forms"
-import type { IssueFormData } from "@/lib/schemas/forms"
-import type { Issue } from "@/lib/schemas/api"
+import { Plus, Search } from "lucide-react"
 
-type ActiveView =
-  | { mode: "list" }
-  | { mode: "create" }
-  | { mode: "edit"; issue: Issue }
-  | { mode: "delete"; issue: Issue }
+import { IssueBoardDialogs } from "./IssueBoardDialogs"
+import { IssueCard } from "@/components/dashboard/IssueCard"
+import { IssueFilters } from "@/components/dashboard/IssueFilters"
+import StatsCard from "@/components/dashboard/StatsCard"
+import { Button } from "@/components/ui/button"
+import { useIssueBoard } from "@/hooks/useIssueBoard"
 
 export function IssueList() {
-  const [filters, setFilters] = useState<Partial<IssueFiltersType>>({
-    page: 1,
-    limit: 10,
-    sortBy: "createdAt",
-    sortOrder: "desc",
-  })
+  const board = useIssueBoard()
 
-  const [view, setView] = useState<ActiveView>({ mode: "list" })
+  const stats = [
+    { title: "Total", value: board.issueCounts.total },
+    { title: "Open", value: board.issueCounts.open },
+    { title: "In Progress", value: board.issueCounts.inProgress },
+    { title: "Resolved", value: board.issueCounts.resolved },
+    { title: "Closed", value: board.issueCounts.closed },
+  ]
 
-  const { data, isLoading, isError } = useIssues(filters)
-  const { mutate: createIssue, isPending: isCreating } = useCreateIssue()
-  const { mutate: updateIssue, isPending: isUpdating } = useUpdateIssue(
-    view.mode === "edit" ? view.issue._id : ""
-  )
-  const { mutate: deleteIssue, isPending: isDeleting } = useDeleteIssue()
-
-  const handleCreate = (data: IssueFormData) => {
-    createIssue(data, { onSuccess: () => setView({ mode: "list" }) })
-  }
-
-  const handleUpdate = (data: IssueFormData) => {
-    if (view.mode !== "edit") return
-    updateIssue(data, { onSuccess: () => setView({ mode: "list" }) })
-  }
-
-  const handleDelete = () => {
-    if (view.mode !== "delete") return
-    deleteIssue(view.issue._id, { onSuccess: () => setView({ mode: "list" }) })
-  }
-
-  const handlePageChange = (page: number) => {
-    setFilters((prev) => ({ ...prev, page }))
-  }
-
-  // create
-  if (view.mode === "create") {
-    return (
-      <div>
-        <h2>Create Issue</h2>
-        <IssueForm
-          onSubmit={handleCreate}
-          onCancel={() => setView({ mode: "list" })}
-          isPending={isCreating}
-          submitLabel="Create Issue"
-        />
-      </div>
-    )
-  }
-
-  // edit
-  if (view.mode === "edit") {
-    return (
-      <div>
-        <h2>Edit Issue</h2>
-        <IssueForm
-          defaultValues={view.issue}
-          onSubmit={handleUpdate}
-          onCancel={() => setView({ mode: "list" })}
-          isPending={isUpdating}
-          submitLabel="Save Changes"
-        />
-      </div>
-    )
-  }
-
-  // list
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <h2 className="m-0">Issues</h2>
-        <button onClick={() => setView({ mode: "create" })}>New Issue</button>
+    <section className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        {stats.map((stat) => (
+          <StatsCard key={stat.title} title={stat.title} value={stat.value} />
+        ))}
       </div>
 
-      <IssueFilters filters={filters} onChange={setFilters} />
-
-      {isLoading && <p>Loading issues...</p>}
-      {isError && <p>Failed to load issues.</p>}
-      {!isLoading && !isError && !data?.issues.length && (
-        <p>No issues found.</p>
-      )}
-
-      {data?.issues.map((issue) => (
-        <IssueCard
-          key={issue._id}
-          issue={issue}
-          onEdit={(issue) => setView({ mode: "edit", issue })}
-          onDelete={(issue) => setView({ mode: "delete", issue })}
-        />
-      ))}
-
-      {view.mode === "delete" && (
-        <DeleteIssueDialog
-          issueTitle={view.issue.title}
-          onConfirm={handleDelete}
-          onCancel={() => setView({ mode: "list" })}
-          isPending={isDeleting}
-        />
-      )}
-
-      {data && (
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "16px 0",
-          }}
-        >
-          <span style={{ fontSize: "14px", color: "gray" }}>
-            Page {data.meta.page} of {data.meta.totalPages} — {data.meta.total}{" "}
-            total issues
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Search className="size-4" />
+          <span>
+            Page {board.data?.meta.page ?? board.filters.page ?? 1} of{" "}
+            {board.data?.meta.totalPages ?? 1}
           </span>
-          <div style={{ display: "flex", gap: "8px" }}>
-            <button
-              onClick={() => handlePageChange(data.meta.page - 1)}
-              disabled={data.meta.page <= 1}
-            >
-              Previous
-            </button>
-            <button
-              onClick={() => handlePageChange(data.meta.page + 1)}
-              disabled={!data.meta.hasNextPage}
-            >
-              Next
-            </button>
-          </div>
+        </div>
+        <Button type="button" onClick={board.openCreateDialog}>
+          <Plus className="size-4" />
+          New issue
+        </Button>
+      </div>
+
+      {board.isLoading ? (
+        <div className="border border-dashed border-border/70 bg-background/80 p-10 text-sm text-muted-foreground">
+          Loading issues...
+        </div>
+      ) : board.isError ? (
+        <div className="border border-destructive/20 bg-destructive/10 p-6 text-sm text-destructive">
+          {board.error instanceof Error
+            ? board.error.message
+            : "Failed to load issues."}
+        </div>
+      ) : board.data?.issues.length ? (
+        <div className="space-y-4">
+          {board.data.issues.map((issue) => (
+            <IssueCard
+              key={issue._id}
+              issue={issue}
+              onEdit={board.openEditDialog}
+              onDelete={board.openDeleteDialog}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="border border-dashed border-border/70 bg-background/80 p-10 text-center text-sm text-muted-foreground">
+          No issues match the current filters. Try widening the query or create
+          a new issue.
         </div>
       )}
-    </div>
+
+      <div className="flex flex-col gap-4 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">
+          Showing {board.data?.issues.length ?? 0} of{" "}
+          {board.data?.meta.total ?? 0} issues
+        </p>
+        <div className="flex gap-3">
+          <Button
+            type="button"
+            disabled={!board.data || board.data.meta.page <= 1}
+            variant="outline"
+            onClick={() =>
+              board.handleFilterChange(
+                "page",
+                Math.max((board.data?.meta.page ?? 1) - 1, 1)
+              )
+            }
+          >
+            Previous
+          </Button>
+          <Button
+            type="button"
+            disabled={!board.data || !board.data.meta.hasNextPage}
+            variant="outline"
+            onClick={() =>
+              board.handleFilterChange("page", (board.data?.meta.page ?? 1) + 1)
+            }
+          >
+            Next
+          </Button>
+        </div>
+      </div>
+
+      <IssueBoardDialogs
+        createDefaultValues={board.createDefaultValues}
+        createOpen={board.createOpen}
+        deleteTarget={board.deleteTarget}
+        editingDefaultValues={board.editingDefaultValues}
+        editingIssue={board.editingIssue}
+        isCreating={board.isCreating}
+        isDeleting={board.isDeleting}
+        isUpdating={board.isUpdating}
+        onCreateOpenChange={(open) => {
+          if (!open) {
+            board.closeDialogs()
+            return
+          }
+
+          board.openCreateDialog()
+        }}
+        onCreateSubmit={board.handleCreate}
+        onDeleteOpenChange={(open) => {
+          if (!open) {
+            board.closeDialogs()
+          }
+        }}
+        onDeleteSubmit={board.handleDelete}
+        onEditOpenChange={(open) => {
+          if (!open) {
+            board.closeDialogs()
+          }
+        }}
+        onUpdateSubmit={board.handleUpdate}
+      />
+    </section>
   )
 }

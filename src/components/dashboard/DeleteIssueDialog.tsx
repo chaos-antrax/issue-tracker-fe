@@ -1,34 +1,59 @@
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+
 interface DeleteIssueDialogProps {
+  open: boolean
   issueTitle: string
-  onConfirm: () => void
-  onCancel: () => void
+  onConfirm: () => Promise<void> | void
+  onOpenChange: (open: boolean) => void
   isPending: boolean
 }
 
 export function DeleteIssueDialog({
+  open,
   issueTitle,
   onConfirm,
-  onCancel,
+  onOpenChange,
   isPending,
 }: DeleteIssueDialogProps) {
   return (
-    <div style={{ padding: "16px", border: "1px solid #e5e7eb" }}>
-      <p>
-        Are you sure you want to delete <strong>{issueTitle}</strong>?
-      </p>
-      <p style={{ color: "gray", fontSize: "14px" }}>
-        This action cannot be undone.
-      </p>
-      <div style={{ display: "flex", gap: "8px" }}>
-        <button
-          onClick={onConfirm}
-          disabled={isPending}
-          style={{ color: "red" }}
-        >
-          {isPending ? "Deleting..." : "Delete"}
-        </button>
-        <button onClick={onCancel}>Cancel</button>
-      </div>
-    </div>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Delete this issue?</DialogTitle>
+          <DialogDescription>
+            This will permanently remove{" "}
+            <span className="font-medium text-foreground">{issueTitle}</span>{" "}
+            from the board.
+          </DialogDescription>
+        </DialogHeader>
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={isPending}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => void onConfirm()}
+            disabled={isPending}
+          >
+            {isPending ? "Deleting..." : "Delete issue"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
