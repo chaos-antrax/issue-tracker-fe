@@ -1,39 +1,19 @@
-import { useNavigate } from "react-router-dom"
 import { useAuthStore } from "@/stores/authStore"
-import { useLogout } from "@/hooks/auth"
 import { IssueList } from "@/components/dashboard/IssueList"
+import { Separator } from "@/components/ui/separator"
 
 const Dashboard = () => {
-  const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
-  const { mutate: logout, isPending } = useLogout()
-
-  const handleLogout = () => {
-    logout(undefined, {
-      onSuccess: () => navigate("/login"),
-    })
-  }
 
   return (
-    <div style={{ padding: "24px" }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+    <div className="min-h-screen space-y-4 bg-secondary p-10">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 style={{ margin: 0 }}>Dashboard</h1>
-          <p style={{ color: "gray", margin: "4px 0 0" }}>{user?.email}</p>
+          <h1 className="text-4xl">Dashboard - Issues</h1>
+          <p className="m-0 text-gray-500">{user?.email}</p>
         </div>
-        <button onClick={handleLogout} disabled={isPending}>
-          {isPending ? "Signing out..." : "Sign out"}
-        </button>
       </div>
-
-      <hr />
-
+      <Separator />
       <IssueList />
     </div>
   )

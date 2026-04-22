@@ -1,17 +1,41 @@
 import { Button } from "@/components/ui/button"
+import { useAuth } from "./hooks/useAuth"
+import { ArrowRight } from "lucide-react"
+import { Link } from "react-router-dom"
 
 export function App() {
+  const { isAuthenticated, user } = useAuth()
+
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
+    <div className="flex h-screen overflow-hidden p-16">
+      <div className="flex max-w-2xl min-w-0 flex-col gap-4 text-sm leading-loose">
+        <div className="space-y-10">
+          {isAuthenticated ? (
+            <>
+              <h1 className="font-sans text-7xl font-medium">
+                Welcome back, {user?.name}!
+              </h1>
+              <p className="text-lg">
+                Head to your dashboard to start managing your issues.
+              </p>
+            </>
+          ) : (
+            <h1 className="font-sans text-7xl font-medium">
+              Ship fixes with less drift and faster decisions.
+            </h1>
+          )}
+
+          {isAuthenticated ? (
+            <Link to="/dashboard">
+              <Button className="mt-2 flex gap-6 p-6">
+                Dashboard <ArrowRight />
+              </Button>
+            </Link>
+          ) : (
+            <Link to="/register">
+              <Button className="mt-2">Get Started</Button>
+            </Link>
+          )}
         </div>
       </div>
     </div>

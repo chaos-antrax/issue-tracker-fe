@@ -25,7 +25,7 @@ const LoginPage = () => {
   })
 
   const onSubmit = handleSubmit((data) => {
-    login(data, { onSuccess: () => navigate("/dashboard") })
+    login(data, { onSuccess: () => navigate("/") })
   })
 
   return (

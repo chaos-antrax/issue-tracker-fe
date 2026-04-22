@@ -54,7 +54,7 @@ export function IssueList() {
     setFilters((prev) => ({ ...prev, page }))
   }
 
-  // ── Create View ───────────────────────────────────────────
+  // create
   if (view.mode === "create") {
     return (
       <div>
@@ -69,7 +69,7 @@ export function IssueList() {
     )
   }
 
-  // ── Edit View ─────────────────────────────────────────────
+  // edit
   if (view.mode === "edit") {
     return (
       <div>
@@ -85,7 +85,7 @@ export function IssueList() {
     )
   }
 
-  // ── List View ─────────────────────────────────────────────
+  // list
   return (
     <div>
       <div
