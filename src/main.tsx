@@ -10,6 +10,8 @@ import Dashboard from "./pages/Dashboard.tsx"
 import RegisterPage from "./pages/auth/RegisterPage.tsx"
 import LoginPage from "./pages/auth/LoginPage.tsx"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import ProtectedRoute from "./components/ProtectedRoute.tsx"
+import GuestRoute from "./components/GuestRoute.tsx"
 
 const queryClient = new QueryClient()
 
@@ -21,15 +23,27 @@ const router = createBrowserRouter([
       { index: true, element: <App /> },
       {
         path: "dashboard",
-        element: <Dashboard />,
+        element: (
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "login",
-        element: <LoginPage />,
+        element: (
+          <GuestRoute>
+            <LoginPage />
+          </GuestRoute>
+        ),
       },
       {
         path: "register",
-        element: <RegisterPage />,
+        element: (
+          <GuestRoute>
+            <RegisterPage />
+          </GuestRoute>
+        ),
       },
     ],
   },
