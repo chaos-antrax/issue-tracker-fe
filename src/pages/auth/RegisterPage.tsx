@@ -1,20 +1,31 @@
 import { useNavigate, Link } from "react-router-dom"
-import { useForm } from "react-hook-form"
+import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { RegisterFormSchema, type RegisterFormData } from "@/lib/schemas/forms"
 import { useRegister } from "@/hooks/auth"
-import { useAuthStore } from "@/stores/authStore"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Field,
+  FieldLabel,
+  FieldError,
+  FieldGroup,
+  FieldSet,
+} from "@/components/ui/field"
+import { useAuth } from "@/hooks/useAuth"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { Info } from "lucide-react"
 
 const RegisterPage = () => {
   const navigate = useNavigate()
   const { mutate: register, isPending } = useRegister()
-  const error = useAuthStore((state) => state.error)
+  const { error } = useAuth()
 
-  const {
-    register: field,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<RegisterFormData>({
+  const { control, handleSubmit } = useForm<RegisterFormData>({
     resolver: zodResolver(RegisterFormSchema),
     defaultValues: { name: "", email: "", password: "" },
   })
@@ -24,56 +35,99 @@ const RegisterPage = () => {
   })
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        padding: "48px 16px",
-      }}
-    >
-      <div style={{ width: "100%", maxWidth: "400px" }}>
-        <h1>Create an account</h1>
+    <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl">
+      <div className="w-full max-w-sm space-y-6 p-6">
+        <h1 className="mb-14 text-4xl font-semibold">Sign Up</h1>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
 
-        <form
-          onSubmit={onSubmit}
-          style={{ display: "flex", flexDirection: "column", gap: "16px" }}
-        >
-          <div>
-            <label htmlFor="name">Name</label>
-            <br />
-            <input id="name" type="text" {...field("name")} />
-            {errors.name && (
-              <p style={{ color: "red" }}>{errors.name.message}</p>
-            )}
-          </div>
+        <form onSubmit={onSubmit} className="flex flex-col gap-6">
+          <FieldSet>
+            <FieldGroup>
+              <Controller
+                name="name"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={field.name}>Name</FieldLabel>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="text"
+                      placeholder="John Doe"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
 
-          <div>
-            <label htmlFor="email">Email</label>
-            <br />
-            <input id="email" type="email" {...field("email")} />
-            {errors.email && (
-              <p style={{ color: "red" }}>{errors.email.message}</p>
-            )}
-          </div>
+              <Controller
+                name="email"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="email"
+                      placeholder="you@example.com"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
 
-          <div>
-            <label htmlFor="password">Password</label>
-            <br />
-            <input id="password" type="password" {...field("password")} />
-            {errors.password && (
-              <p style={{ color: "red" }}>{errors.password.message}</p>
-            )}
-          </div>
+              <Controller
+                name="password"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <div className="flex h-full items-center gap-2">
+                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <Info size={14} />
+                        </TooltipTrigger>
+                        <TooltipContent side="right">
+                          <p>Minimum 8 characters long.</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="password"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </FieldGroup>
+          </FieldSet>
 
-          <button type="submit" disabled={isPending}>
+          <Button type="submit" disabled={isPending} className="w-full">
             {isPending ? "Creating account..." : "Create account"}
-          </button>
+          </Button>
         </form>
 
-        <p>
-          Already have an account? <Link to="/login">Sign in</Link>
+        <p className="mt-4 text-center text-sm text-gray-500">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="text-primary underline-offset-4 hover:underline"
+          >
+            Sign in
+          </Link>
         </p>
       </div>
     </div>

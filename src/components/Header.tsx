@@ -3,14 +3,8 @@ import { useAuth } from "@/hooks/useAuth"
 import { useLogout } from "@/hooks/auth"
 import { useNavigate } from "react-router-dom"
 
-const tabs = [
-  { name: "Dashboard", href: "/dashboard" },
-  { name: "Login", href: "/login" },
-  { name: "Register", href: "/register" },
-]
-
 const Header = () => {
-  const { isAuthenticated, user } = useAuth()
+  const { isAuthenticated } = useAuth()
   const { mutate: logout, isPending } = useLogout()
   const navigate = useNavigate()
 

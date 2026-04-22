@@ -1,10 +1,13 @@
-// hooks/useAuth.ts
 import { useAuthStore } from "@/stores/authStore"
+import { useShallow } from "zustand/react/shallow"
 
 export function useAuth() {
-  const user = useAuthStore((state) => state.user)
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-  const isBootstrapping = useAuthStore((state) => state.isBootstrapping)
-
-  return { user, isAuthenticated, isBootstrapping }
+  return useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      isAuthenticated: state.isAuthenticated,
+      isBootstrapping: state.isBootstrapping,
+      error: state.error,
+    }))
+  )
 }

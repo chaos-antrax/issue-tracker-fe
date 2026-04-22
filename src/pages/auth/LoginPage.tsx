@@ -1,20 +1,25 @@
 import { useNavigate, Link } from "react-router-dom"
-import { useForm } from "react-hook-form"
+import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { LoginFormSchema, type LoginFormData } from "@/lib/schemas/forms"
 import { useLogin } from "@/hooks/auth"
-import { useAuthStore } from "@/stores/authStore"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Field,
+  FieldLabel,
+  FieldError,
+  FieldGroup,
+  FieldSet,
+} from "@/components/ui/field"
+import { useAuth } from "@/hooks/useAuth"
 
 const LoginPage = () => {
   const navigate = useNavigate()
   const { mutate: login, isPending } = useLogin()
-  const error = useAuthStore((state) => state.error)
+  const { error } = useAuth()
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormData>({
+  const { control, handleSubmit } = useForm<LoginFormData>({
     resolver: zodResolver(LoginFormSchema),
     defaultValues: { email: "", password: "" },
   })
@@ -24,47 +29,77 @@ const LoginPage = () => {
   })
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        padding: "48px 16px",
-      }}
-    >
-      <div style={{ width: "100%", maxWidth: "400px" }}>
-        <h1>Sign in</h1>
+    <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl">
+      <div className="w-full max-w-sm space-y-6 p-6">
+        <h1 className="mb-14 text-4xl font-semibold">Sign in</h1>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
 
-        <form
-          onSubmit={onSubmit}
-          style={{ display: "flex", flexDirection: "column", gap: "16px" }}
-        >
-          <div>
-            <label htmlFor="email">Email</label>
-            <br />
-            <input id="email" type="email" {...register("email")} />
-            {errors.email && (
-              <p style={{ color: "red" }}>{errors.email.message}</p>
-            )}
-          </div>
+        <form onSubmit={onSubmit} className="flex flex-col gap-6">
+          <FieldSet>
+            <FieldGroup>
+              <Controller
+                name="email"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="email"
+                      placeholder="johndoe@example.com"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
 
-          <div>
-            <label htmlFor="password">Password</label>
-            <br />
-            <input id="password" type="password" {...register("password")} />
-            {errors.password && (
-              <p style={{ color: "red" }}>{errors.password.message}</p>
-            )}
-          </div>
+              <Controller
+                name="password"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <div className="flex items-center gap-2">
+                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                    </div>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="password"
+                      placeholder="password@123"
+                      aria-invalid={fieldState.invalid}
+                    />
 
-          <button type="submit" disabled={isPending}>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </FieldGroup>
+          </FieldSet>
+
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="w-full cursor-pointer"
+          >
             {isPending ? "Signing in..." : "Sign in"}
-          </button>
+          </Button>
         </form>
 
-        <p>
-          Don't have an account? <Link to="/register">Create one</Link>
+        <p className="mt-4 text-center text-sm text-gray-500">
+          Don't have an account?{" "}
+          <Link
+            to="/register"
+            className="text-primary underline-offset-4 hover:underline"
+          >
+            Sign Up
+          </Link>
         </p>
       </div>
     </div>
