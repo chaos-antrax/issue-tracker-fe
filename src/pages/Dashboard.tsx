@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom"
 import { useAuthStore } from "@/stores/authStore"
 import { useLogout } from "@/hooks/auth"
+import { IssueList } from "@/components/dashboard/IssueList"
 
 const Dashboard = () => {
   const navigate = useNavigate()
@@ -12,8 +13,9 @@ const Dashboard = () => {
       onSuccess: () => navigate("/login"),
     })
   }
+
   return (
-    <div style={{ padding: "48px 16px" }}>
+    <div style={{ padding: "24px" }}>
       <div
         style={{
           display: "flex",
@@ -21,14 +23,18 @@ const Dashboard = () => {
           alignItems: "center",
         }}
       >
-        <h1>Dashboard</h1>
+        <div>
+          <h1 style={{ margin: 0 }}>Dashboard</h1>
+          <p style={{ color: "gray", margin: "4px 0 0" }}>{user?.email}</p>
+        </div>
         <button onClick={handleLogout} disabled={isPending}>
           {isPending ? "Signing out..." : "Sign out"}
         </button>
       </div>
 
-      <p>Welcome back, {user?.name}</p>
-      <p style={{ color: "gray" }}>{user?.email}</p>
+      <hr />
+
+      <IssueList />
     </div>
   )
 }
