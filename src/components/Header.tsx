@@ -89,7 +89,7 @@ const Header = () => {
               isActive={pathname === "/dashboard"}
             />
             <button
-              className="h-full w-full cursor-pointer border-l border-gray-100 font-heading capitalize duration-200 hover:bg-secondary disabled:opacity-50"
+              className="h-full w-full cursor-pointer border-l border-gray-100 font-heading capitalize duration-200 hover:bg-secondary disabled:opacity-50 dark:border-accent"
               onClick={handleLogout}
               disabled={isPending}
             >

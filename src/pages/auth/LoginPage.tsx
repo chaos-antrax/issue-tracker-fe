@@ -52,7 +52,7 @@ const LoginPage = () => {
   })
 
   return (
-    <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl">
+    <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl dark:bg-[#0c0c09]">
       <div className="w-full max-w-sm space-y-6 p-6">
         <h1 className="mb-14 font-heading text-4xl font-semibold">Sign in</h1>
 
