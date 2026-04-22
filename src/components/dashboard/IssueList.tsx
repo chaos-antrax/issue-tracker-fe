@@ -88,14 +88,8 @@ export function IssueList() {
   // list
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <h2 style={{ margin: 0 }}>Issues</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="m-0">Issues</h2>
         <button onClick={() => setView({ mode: "create" })}>New Issue</button>
       </div>
 

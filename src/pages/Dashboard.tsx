@@ -1,9 +1,9 @@
-import { useAuthStore } from "@/stores/authStore"
+import { useAuth } from "@/hooks/useAuth"
 import { IssueList } from "@/components/dashboard/IssueList"
 import { Separator } from "@/components/ui/separator"
 
 const Dashboard = () => {
-  const user = useAuthStore((state) => state.user)
+  const { user } = useAuth()
 
   return (
     <div className="min-h-screen space-y-4 bg-secondary p-10">

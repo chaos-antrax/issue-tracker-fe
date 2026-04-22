@@ -1,7 +1,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
 import { useLogout } from "@/hooks/auth"
-import HeaderButton from "./ui/headerButton"
+import HeaderButton from "./ui/HeaderButton"
 
 const Header = () => {
   const { isAuthenticated } = useAuth()

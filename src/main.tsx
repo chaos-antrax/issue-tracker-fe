@@ -13,6 +13,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import ProtectedRoute from "./components/ProtectedRoute.tsx"
 import GuestRoute from "./components/GuestRoute.tsx"
 import AuthLayout from "./pages/auth/AuthLayout.tsx"
+import { Toaster } from "sonner"
+import { Toast } from "radix-ui"
 
 const queryClient = new QueryClient()
 
@@ -61,6 +63,7 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <RouterProvider router={router} />
+        <Toaster position="top-right" />
       </ThemeProvider>
     </QueryClientProvider>
   </StrictMode>

@@ -8,12 +8,16 @@ import {
 export const IssueFormSchema = z.object({
   title: z
     .string()
+    .trim()
     .min(1, "Title is required")
-    .transform((s) => s.trim()),
+    .min(3, "Title must be at least 3 characters")
+    .max(180, "Title can be at most 180 characters"),
   description: z
     .string()
+    .trim()
     .min(1, "Description is required")
-    .transform((s) => s.trim()),
+    .min(10, "Description must be at least 10 characters")
+    .max(1200, "Description can not exceed 1200 characters"),
   status: IssueStatusSchema,
   priority: IssuePrioritySchema,
   severity: IssueSeveritySchema,
@@ -43,7 +47,10 @@ export const RegisterFormSchema = z.object({
     .min(1, "Name is required")
     .transform((s) => s.trim()),
   email: z.email("Invalid email"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z
+    .string()
+    .min(1, "Password can not be empty")
+    .min(8, "Password must be at least 8 characters"),
 })
 
 export type IssueFormData = z.infer<typeof IssueFormSchema>
