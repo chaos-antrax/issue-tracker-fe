@@ -53,8 +53,7 @@ export function useUpdateIssue(issueId: string) {
   return useMutation({
     mutationFn: (payload: Partial<IssueFormData>) =>
       updateIssue(issueId, payload),
-    onSuccess: (data) => {
-      queryClient.setQueryData(issueKeys.detail(issueId), data)
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: issueKeys.all })
     },
   })

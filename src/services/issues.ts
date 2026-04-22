@@ -2,7 +2,11 @@ import { z } from "zod"
 
 import { apiRequest } from "./client"
 import type { IssueFilters } from "@/lib/schemas/forms"
-import { IssueListResponseSchema, IssueSchema } from "@/lib/schemas/api"
+import {
+  IssueListResponseSchema,
+  IssueMutationSchema,
+  IssueSchema,
+} from "@/lib/schemas/api"
 import type { IssueFormData } from "@/lib/schemas/forms"
 
 export async function getIssues(
@@ -34,7 +38,7 @@ export async function createIssue(payload: IssueFormData) {
     method: "POST",
     body: JSON.stringify(payload),
   })
-  return z.object({ issue: IssueSchema, message: z.string() }).parse(data)
+  return z.object({ issue: IssueMutationSchema, message: z.string() }).parse(data)
 }
 
 export async function updateIssue(
@@ -45,7 +49,7 @@ export async function updateIssue(
     method: "PATCH",
     body: JSON.stringify(payload),
   })
-  return z.object({ issue: IssueSchema, message: z.string() }).parse(data)
+  return z.object({ issue: IssueMutationSchema, message: z.string() }).parse(data)
 }
 
 export async function deleteIssue(issueId: string) {

@@ -8,16 +8,18 @@ import {
 export const UserSchema = z.object({
   id: z.string(),
   name: z.string(),
-  email: z.string().email(),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
+  email: z.email(),
+  createdAt: z.coerce.date(),
+  updatedAt: z.coerce.date(),
 })
 
 export const IssueUserSchema = z.object({
   _id: z.string(),
   name: z.string(),
-  email: z.string().email(),
+  email: z.email(),
 })
+
+export const IssueUserReferenceSchema = z.union([IssueUserSchema, z.string()])
 
 export const IssueSchema = z.object({
   _id: z.string(),
@@ -28,10 +30,15 @@ export const IssueSchema = z.object({
   severity: IssueSeveritySchema,
   createdBy: IssueUserSchema,
   updatedBy: IssueUserSchema,
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
-  resolvedAt: z.string().datetime().nullable(),
-  closedAt: z.string().datetime().nullable(),
+  createdAt: z.coerce.date(),
+  updatedAt: z.coerce.date(),
+  resolvedAt: z.coerce.date().nullable(),
+  closedAt: z.coerce.date().nullable(),
+})
+
+export const IssueMutationSchema = IssueSchema.extend({
+  createdBy: IssueUserReferenceSchema,
+  updatedBy: IssueUserReferenceSchema,
 })
 
 export const IssueListResponseSchema = z.object({
@@ -53,4 +60,5 @@ export const AuthResponseSchema = z.object({
 
 export type User = z.infer<typeof UserSchema>
 export type Issue = z.infer<typeof IssueSchema>
+export type IssueMutation = z.infer<typeof IssueMutationSchema>
 export type IssueListResponse = z.infer<typeof IssueListResponseSchema>

@@ -33,7 +33,7 @@ export const IssueFiltersSchema = z.object({
 })
 
 export const LoginFormSchema = z.object({
-  email: z.string().email("Invalid email"),
+  email: z.email("Invalid email"),
   password: z.string().min(1, "Password is required"),
 })
 
@@ -42,7 +42,7 @@ export const RegisterFormSchema = z.object({
     .string()
     .min(1, "Name is required")
     .transform((s) => s.trim()),
-  email: z.string().email("Invalid email"),
+  email: z.email("Invalid email"),
   password: z.string().min(8, "Password must be at least 8 characters"),
 })
 
