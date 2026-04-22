@@ -6,7 +6,6 @@ import { MenuIcon } from "lucide-react"
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
