@@ -8,7 +8,6 @@ import {
   SheetContent,
   SheetFooter,
   SheetHeader,
-  SheetTitle,
   SheetTrigger,
 } from "./ui/sheet"
 
@@ -40,13 +39,13 @@ const Header = () => {
           </SheetTrigger>
           <SheetContent>
             <SheetHeader>
-              <SheetTitle>
+              {/* <SheetTitle>
                 <div className="mt-10 flex items-end justify-end font-heading">
                   Issue Tracker
                 </div>
-              </SheetTitle>
+              </SheetTitle> */}
             </SheetHeader>
-            <div className="flex-flex-col items-end justify-end gap-4">
+            <div className="flex-flex-col mt-6 items-end justify-end gap-4">
               {isAuthenticated ? (
                 <>
                   <HeaderButton
@@ -55,7 +54,7 @@ const Header = () => {
                     isActive={pathname === "/dashboard"}
                   />
                   <button
-                    className="h-full w-full cursor-pointer border-l border-gray-100 duration-200 hover:bg-secondary disabled:opacity-50"
+                    className="h-full w-full cursor-pointer border-l border-gray-100 font-heading capitalize duration-200 hover:bg-secondary disabled:opacity-50"
                     onClick={handleLogout}
                     disabled={isPending}
                   >
@@ -77,7 +76,7 @@ const Header = () => {
                 </>
               )}
             </div>
-            <SheetFooter className="items-end text-gray-500">
+            <SheetFooter className="items-center font-light text-black/80">
               Issue Tracker - 2026
             </SheetFooter>
           </SheetContent>
@@ -92,11 +91,11 @@ const Header = () => {
               isActive={pathname === "/dashboard"}
             />
             <button
-              className="h-full w-full cursor-pointer border-l border-gray-100 duration-200 hover:bg-secondary disabled:opacity-50"
+              className="h-full w-full cursor-pointer border-l border-gray-100 font-heading capitalize duration-200 hover:bg-secondary disabled:opacity-50"
               onClick={handleLogout}
               disabled={isPending}
             >
-              {isPending ? "Signing out..." : "Sign out"}
+              {isPending ? "Signing out..." : "SIGN OUT"}
             </button>
           </>
         ) : (

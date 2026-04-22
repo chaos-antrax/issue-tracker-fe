@@ -37,7 +37,7 @@ const RegisterPage = () => {
   return (
     <div className="transparent flex min-h-screen items-center justify-center bg-white shadow-lg backdrop-blur-2xl">
       <div className="w-full max-w-sm space-y-6 p-6">
-        <h1 className="mb-14 text-4xl font-semibold">Sign Up</h1>
+        <h1 className="mb-14 font-heading text-4xl font-semibold">Sign Up</h1>
 
         {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
 

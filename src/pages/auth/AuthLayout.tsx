@@ -17,7 +17,7 @@ const AuthLayout = () => {
     <TooltipProvider>
       <main className="h-full grid-cols-12 bg-secondary xl:grid xl:px-10">
         <button
-          className="absolute top-10 left-10 flex cursor-pointer items-center justify-center rounded-full bg-white p-2 shadow-lg duration-200"
+          className="absolute top-10 left-10 z-100 flex cursor-pointer items-center justify-center rounded-full bg-white p-2 shadow-lg duration-200"
           onClick={() => navigate(-1)}
         >
           <ArrowLeft />
