@@ -6,9 +6,12 @@ import "./index.css"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import App from "./App.tsx"
 import Layout from "./layout.tsx"
-import Dashboard from "./pages/dashboard.tsx"
+import Dashboard from "./pages/Dashboard.tsx"
 import RegisterPage from "./pages/auth/RegisterPage.tsx"
 import LoginPage from "./pages/auth/LoginPage.tsx"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+
+const queryClient = new QueryClient()
 
 const router = createBrowserRouter([
   {
@@ -34,8 +37,10 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider>
-      <RouterProvider router={router} />
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <RouterProvider router={router} />
+      </ThemeProvider>
+    </QueryClientProvider>
   </StrictMode>
 )
