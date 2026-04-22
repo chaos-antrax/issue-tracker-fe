@@ -12,13 +12,14 @@ import LoginPage from "./pages/auth/LoginPage.tsx"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import ProtectedRoute from "./components/ProtectedRoute.tsx"
 import GuestRoute from "./components/GuestRoute.tsx"
+import AuthLayout from "./pages/auth/AuthLayout.tsx"
 
 const queryClient = new QueryClient()
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <Layout />,
+    element: <Layout />, // has header
     children: [
       { index: true, element: <App /> },
       {
@@ -29,6 +30,12 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+    ],
+  },
+  {
+    path: "/",
+    element: <AuthLayout />, // no header
+    children: [
       {
         path: "login",
         element: (

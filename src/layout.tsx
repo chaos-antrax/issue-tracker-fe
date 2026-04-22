@@ -1,7 +1,8 @@
-import { Outlet, Link } from "react-router-dom"
+import { Outlet } from "react-router-dom"
 
 import { useEffect } from "react"
 import { useAuthStore } from "@/stores/authStore"
+import Header from "./components/Header"
 
 const Layout = () => {
   const checkAuth = useAuthStore((state) => state.checkAuth)
@@ -12,13 +13,10 @@ const Layout = () => {
 
   return (
     <div>
-      <nav className="flex gap-4 p-4">
-        <Link to="/">Home</Link>
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/login">Login</Link>
-        <Link to="/register">Register</Link>
-      </nav>
-      <main>
+      <div className="sticky top-0 z-50">
+        <Header />
+      </div>
+      <main className="bg-secondary">
         {/* Child components (Home/About) will render here */}
         <Outlet />
       </main>
